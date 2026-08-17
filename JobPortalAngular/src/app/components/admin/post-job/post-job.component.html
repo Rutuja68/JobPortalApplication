@@ -1,0 +1,71 @@
+<app-navbar></app-navbar>
+    <div class="post-page">
+      <div class="post-card">
+        <div class="post-header">
+          <a routerLink="/admin/dashboard" class="back-link">← Back to Dashboard</a>
+          <h1>{{ isEdit ? 'Edit Job' : 'Post New Job' }}</h1>
+          <p>{{ isEdit ? 'Update the job details below' : 'Fill in the details to post a new opening' }}</p>
+        </div>
+
+        <form (ngSubmit)="onSubmit()" class="post-form">
+          <div class="form-grid">
+            <div class="field full">
+              <label>Job Title *</label>
+              <input type="text" [(ngModel)]="form.title" name="title" placeholder="e.g. Senior Software Developer" required />
+            </div>
+            <div class="field">
+              <label>Category *</label>
+              <select [(ngModel)]="form.category" name="category" required>
+                <option value="">Select category</option>
+                <option *ngFor="let c of categories" [value]="c">{{ c }}</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Job Type</label>
+              <select [(ngModel)]="form.jobType" name="jobType">
+                <option value="Full-Time">Full-Time</option>
+                <option value="Part-Time">Part-Time</option>
+                <option value="Internship">Internship</option>
+                <option value="Contract">Contract</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Location *</label>
+              <input type="text" [(ngModel)]="form.location" name="location" placeholder="e.g. Pune, Maharashtra" required />
+            </div>
+            <div class="field">
+              <label>Salary (Annual ₹)</label>
+              <input type="number" [(ngModel)]="form.salary" name="salary" placeholder="e.g. 600000" />
+            </div>
+            <div class="field">
+              <label>Experience Required</label>
+              <input type="text" [(ngModel)]="form.experience" name="experience" placeholder="e.g. 2-5 years" />
+            </div>
+            <div class="field">
+              <label>Application Deadline</label>
+              <input type="date" [(ngModel)]="form.deadline" name="deadline" />
+            </div>
+            <div class="field full">
+              <label>Required Skills</label>
+              <input type="text" [(ngModel)]="form.skills" name="skills" placeholder="e.g. C#, Angular, SQL Server, ASP.NET" />
+            </div>
+            <div class="field full">
+              <label>Job Description *</label>
+              <textarea [(ngModel)]="form.description" name="description" rows="6"
+                placeholder="Describe the role, responsibilities, requirements..." required></textarea>
+            </div>
+          </div>
+
+          <div class="error" *ngIf="errorMsg">{{ errorMsg }}</div>
+          <div class="success" *ngIf="successMsg">{{ successMsg }}</div>
+
+          <div class="form-actions">
+            <a routerLink="/admin/dashboard" class="btn-cancel">Cancel</a>
+            <button type="submit" class="btn-submit" [disabled]="loading">
+              <span *ngIf="!loading">{{ isEdit ? 'Update Job' : 'Post Job' }} →</span>
+              <span *ngIf="loading" class="spinner"></span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>

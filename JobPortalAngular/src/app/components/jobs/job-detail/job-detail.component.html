@@ -1,0 +1,219 @@
+<app-navbar></app-navbar>
+
+<div class="detail-page">
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-wrap">
+    <mat-spinner diameter="40"></mat-spinner>
+    <p class="loading-text">Loading job details...</p>
+  </div>
+
+  <div *ngIf="!loading && job" class="detail-container">
+
+    <!-- ── Header Card ── -->
+    <mat-card class="detail-header">
+      <div class="company-logo-lg">{{ job.title[0] }}</div>
+
+      <div class="header-info">
+        <h1>{{ job.title }}</h1>
+        <p class="meta">
+          <mat-icon class="meta-icon">category</mat-icon> {{ job.category }}
+          <span class="meta-dot">•</span>
+          <mat-icon class="meta-icon">location_on</mat-icon> {{ job.location }}
+          <span class="meta-dot">•</span>
+          <mat-icon class="meta-icon">work_outline</mat-icon> {{ job.jobType }}
+        </p>
+      </div>
+
+      <div class="header-actions">
+
+        <!-- User Actions -->
+        <a *ngIf="auth.isUser" [routerLink]="['/apply', job.jobId]" mat-flat-button class="btn-apply">
+          Apply Now
+          <mat-icon>arrow_forward</mat-icon>
+        </a>
+
+        <button *ngIf="auth.isUser" mat-stroked-button class="btn-save" (click)="toggleSave()" [disabled]="saveLoading"
+          [class.saved]="isSaved">
+          <mat-icon>{{ isSaved ? 'bookmark' : 'bookmark_border' }}</mat-icon>
+          {{ saveLoading ? 'Saving...' : isSaved ? 'Saved' : 'Save Job' }}
+        </button>
+
+        <!-- Admin Actions -->
+        <a *ngIf="auth.isAdmin" [routerLink]="['/admin/edit-job', job.jobId]" mat-stroked-button class="btn-edit">
+          <mat-icon>edit</mat-icon> Edit Job
+        </a>
+        <a *ngIf="auth.isAdmin" [routerLink]="['/admin/applicants', job.jobId]" mat-flat-button class="btn-view-apps">
+          <mat-icon>people</mat-icon> View Applicants
+        </a>
+
+      </div>
+    </mat-card>
+
+    <!-- ── Grid ── -->
+    <div class="detail-grid">
+
+      <!-- Main -->
+      <div class="detail-main">
+
+        <!-- Description -->
+        <mat-card class="section">
+          <mat-card-header>
+            <mat-card-title class="section-title">
+              <mat-icon class="section-icon">description</mat-icon>
+              Job Description
+            </mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <p class="section-body">{{ job.description }}</p>
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Skills -->
+        <mat-card class="section" *ngIf="job.skills">
+          <mat-card-header>
+            <mat-card-title class="section-title">
+              <mat-icon class="section-icon">psychology</mat-icon>
+              Required Skills
+            </mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="skills-row">
+              <mat-chip *ngFor="let s of job.skills.split(',')" class="skill-chip">
+                {{ s.trim() }}
+              </mat-chip>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Recruiter -->
+        <mat-card class="section recruiter-section" *ngIf="recruiter">
+          <mat-card-header>
+            <mat-card-title class="section-title">
+              <mat-icon class="section-icon">business</mat-icon>
+              About the Recruiter
+            </mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="recruiter-card">
+              <div class="recruiter-logo-wrap">
+                <img *ngIf="recruiter.companyLogo" [src]="apiBase + recruiter.companyLogo" class="recruiter-logo"
+                  alt="Company Logo" />
+                <div *ngIf="!recruiter.companyLogo" class="recruiter-logo-placeholder">
+                  {{ recruiter.companyName?.charAt(0) || '?' }}
+                </div>
+              </div>
+              <div class="recruiter-info">
+                <h3 class="recruiter-name">{{ recruiter.companyName }}</h3>
+                <div class="recruiter-meta">
+                  <mat-chip *ngIf="recruiter.industry" class="recruiter-tag">
+                    🏢 {{ recruiter.industry }}
+                  </mat-chip>
+                  <mat-chip *ngIf="recruiter.location" class="recruiter-tag">
+                    📍 {{ recruiter.location }}
+                  </mat-chip>
+                </div>
+                <p *ngIf="recruiter.companyDescription" class="recruiter-desc">
+                  {{ recruiter.companyDescription }}
+                </p>
+                <a *ngIf="recruiter.website" [href]="recruiter.website" target="_blank" mat-stroked-button
+                  class="btn-website">
+                  <mat-icon>link</mat-icon> Visit Website
+                </a>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+      </div>
+
+      <!-- Sidebar -->
+      <div class="detail-sidebar">
+
+        <!-- Job Info Card -->
+        <mat-card class="info-card">
+          <mat-card-header>
+            <mat-card-title class="section-title">
+              <mat-icon class="section-icon">info_outline</mat-icon>
+              Job Details
+            </mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="info-row">
+              <span class="info-label">
+                <mat-icon class="row-icon">payments</mat-icon> Salary
+              </span>
+              <span class="info-val">
+                {{ job.salary ? '₹' + (job.salary/100000).toFixed(1) + ' LPA' : 'Not disclosed' }}
+              </span>
+            </div>
+            <mat-divider></mat-divider>
+            <div class="info-row">
+              <span class="info-label">
+                <mat-icon class="row-icon">trending_up</mat-icon> Experience
+              </span>
+              <span class="info-val">{{ job.experience || 'Any' }}</span>
+            </div>
+            <mat-divider></mat-divider>
+            <div class="info-row">
+              <span class="info-label">
+                <mat-icon class="row-icon">work_outline</mat-icon> Job Type
+              </span>
+              <span class="info-val">{{ job.jobType }}</span>
+            </div>
+            <mat-divider></mat-divider>
+            <div class="info-row">
+              <span class="info-label">
+                <mat-icon class="row-icon">category</mat-icon> Category
+              </span>
+              <span class="info-val">{{ job.category }}</span>
+            </div>
+            <mat-divider></mat-divider>
+            <div class="info-row">
+              <span class="info-label">
+                <mat-icon class="row-icon">calendar_today</mat-icon> Posted
+              </span>
+              <span class="info-val">{{ job.createdDate | date:'dd MMM yyyy' }}</span>
+            </div>
+            <ng-container *ngIf="job.deadline">
+              <mat-divider></mat-divider>
+              <div class="info-row">
+                <span class="info-label">
+                  <mat-icon class="row-icon">event_busy</mat-icon> Deadline
+                </span>
+                <span class="info-val deadline">{{ job.deadline | date:'dd MMM yyyy' }}</span>
+              </div>
+            </ng-container>
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Company Sidebar Card -->
+        <mat-card class="info-card company-sidebar-card" *ngIf="recruiter">
+          <mat-card-content>
+            <div class="sidebar-company">
+              <img *ngIf="recruiter.companyLogo" [src]="apiBase + recruiter.companyLogo" class="sidebar-logo"
+                alt="Logo" />
+              <div *ngIf="!recruiter.companyLogo" class="sidebar-logo-placeholder">
+                {{ recruiter.companyName?.charAt(0) || '?' }}
+              </div>
+              <div>
+                <p class="sidebar-company-name">{{ recruiter.companyName }}</p>
+                <p class="sidebar-company-industry" *ngIf="recruiter.industry">
+                  {{ recruiter.industry }}
+                </p>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+      </div>
+    </div>
+
+    <!-- Resume Match -->
+    <button mat-flat-button class="btn-match" [routerLink]="['/match-resume', job.jobId]">
+      <mat-icon>smart_toy</mat-icon>
+      Check Resume Match
+    </button>
+
+  </div>
+</div>

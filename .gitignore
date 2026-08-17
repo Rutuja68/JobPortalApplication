@@ -1,0 +1,21 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# ASP.NET Web API
+**/bin/
+**/obj/
+**/packages/
+
+# Angular
+**/node_modules/
+**/dist/
+**/.angular/
+
+# Logs
+*.log
+
+# OS
+Thumbs.db
+.DS_Store

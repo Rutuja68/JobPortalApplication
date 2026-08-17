@@ -1,0 +1,57 @@
+<nav class="navbar mat-elevation-z2">
+  <div class="nav-container">
+
+    <!-- Brand -->
+    <a routerLink="/jobs" class="nav-brand">
+      <img src="assets/hirehub-logo.jpeg" alt="HireHub" class="brand-logo"/>
+      <span class="brand-text">HireHub</span>
+    </a>
+
+    <!-- Nav Links -->
+    <div class="nav-links">
+      <a routerLink="/jobs" routerLinkActive="active" class="nav-link">Browse Jobs</a>
+
+      <ng-container *ngIf="auth.isLoggedIn">
+        <ng-container *ngIf="auth.isUser">
+          <a routerLink="/my-applications" routerLinkActive="active" class="nav-link">My Applications</a>
+          <a routerLink="/saved-jobs"      routerLinkActive="active" class="nav-link">Saved Jobs</a>
+          <a routerLink="/profile"         routerLinkActive="active" class="nav-link">My Profile</a>
+        </ng-container>
+
+        <ng-container *ngIf="auth.isAdmin">
+          <a routerLink="/admin/dashboard"         routerLinkActive="active" class="nav-link">Dashboard</a>
+          <a routerLink="/admin/recruiter-profile" routerLinkActive="active" class="nav-link">Company Profile</a>
+        </ng-container>
+      </ng-container>
+    </div>
+
+    <!-- Actions -->
+    <div class="nav-actions">
+
+      <!-- Notification Bell -->
+      <app-notification *ngIf="auth.isLoggedIn"></app-notification>
+
+      <!-- Guest Buttons -->
+      <ng-container *ngIf="!auth.isLoggedIn">
+        <a routerLink="/login" mat-stroked-button class="btn-ghost">Login</a>
+        <a routerLink="/register" mat-flat-button class="btn-primary">Register</a>
+      </ng-container>
+
+      <!-- Logged In -->
+      <ng-container *ngIf="auth.isLoggedIn">
+        <div class="user-chip" [routerLink]="['/profile']">
+          <span class="user-avatar">{{ initials }}</span>
+          <span class="user-name">{{ auth.currentUser?.name }}</span>
+          <span class="role-badge" [class.admin]="auth.isAdmin">
+            {{ auth.currentUser?.role }}
+          </span>
+        </div>
+        <button mat-stroked-button class="btn-ghost" (click)="auth.logout()">
+          <mat-icon class="logout-icon">logout</mat-icon>
+          Logout
+        </button>
+      </ng-container>
+
+    </div>
+  </div>
+</nav>

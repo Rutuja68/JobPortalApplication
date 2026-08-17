@@ -1,0 +1,55 @@
+<app-navbar></app-navbar>
+<div class="recruiter-setup-page">
+ 
+  <div class="toast" *ngIf="successMsg">✓ {{ successMsg }}</div>
+ 
+  <h1 class="page-title">Recruiter Profile</h1>
+  <p class="page-sub">This info is shown to job seekers on every job detail page.</p>
+ 
+  <div class="setup-card">
+    <p class="card-section-title">Company Logo</p>
+    <div class="logo-preview-wrap">
+      <img *ngIf="currentLogo" [src]="getLogoUrl()" class="logo-preview" alt="Logo" />
+      <div *ngIf="!currentLogo" class="logo-placeholder">🏢</div>
+      <label class="upload-logo-btn">
+        {{ currentLogo ? 'Change Logo' : 'Upload Logo' }}
+        <input type="file" accept="image/*" (change)="onLogoSelect($event)" hidden />
+      </label>
+    </div>
+  </div>
+ 
+  <div class="setup-card">
+    <p class="card-section-title">Company Details</p>
+ 
+    <div class="form-group">
+      <label>Company Name *</label>
+      <input [(ngModel)]="form.companyName" placeholder="e.g. Infosys Technologies" />
+    </div>
+ 
+    <div class="form-group">
+      <label>Industry</label>
+      <input [(ngModel)]="form.industry" placeholder="e.g. Information Technology" />
+    </div>
+ 
+    <div class="form-group">
+      <label>Location</label>
+      <input [(ngModel)]="form.location" placeholder="e.g. Pune, Maharashtra" />
+    </div>
+ 
+    <div class="form-group">
+      <label>Website</label>
+      <input [(ngModel)]="form.website" placeholder="https://yourcompany.com" />
+    </div>
+ 
+    <div class="form-group">
+      <label>Company Description</label>
+      <textarea [(ngModel)]="form.companyDescription" rows="4"
+                placeholder="Tell candidates about your company..."></textarea>
+    </div>
+ 
+    <button class="btn-save" (click)="save()" [disabled]="loading">
+      {{ loading ? 'Saving...' : 'Save Recruiter Profile' }}
+    </button>
+  </div>
+ 
+</div>

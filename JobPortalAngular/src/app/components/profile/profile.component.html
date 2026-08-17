@@ -1,0 +1,518 @@
+<app-navbar></app-navbar>
+
+<div class="profile-page">
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-state">
+    <mat-spinner diameter="36"></mat-spinner>
+    <p>Loading profile...</p>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast success" *ngIf="successMsg">
+    <mat-icon>check_circle</mat-icon> {{ successMsg }}
+  </div>
+  <div class="toast error" *ngIf="errorMsg">
+    <mat-icon>error_outline</mat-icon> {{ errorMsg }}
+  </div>
+
+  <div class="profile-layout" *ngIf="!loading && profile">
+
+    <!-- ══════════════════════════════
+         LEFT SIDEBAR
+    ══════════════════════════════ -->
+    <aside class="sidebar">
+
+      <!-- Identity Card -->
+      <mat-card class="card identity-card">
+        <div class="identity-banner"></div>
+        <div class="identity-body">
+          <div class="avatar-wrap">
+            <img *ngIf="profile.profilePhoto" [src]="getPhotoUrl()" class="avatar-img" alt="Photo" />
+            <div *ngIf="!profile.profilePhoto" class="avatar-placeholder">
+              {{ getInitials() }}
+            </div>
+            <label *ngIf="isOwnProfile" class="photo-edit-btn" title="Change photo">
+              <mat-icon class="edit-cam-icon">photo_camera</mat-icon>
+              <input type="file" accept="image/*" (change)="onPhotoSelect($event)" hidden />
+            </label>
+          </div>
+
+          <h2 class="profile-name">{{ profile.name }}</h2>
+          <p class="profile-email">{{ profile.email }}</p>
+
+          <div class="profile-chips">
+            <span class="info-chip" *ngIf="profile.location">
+              <mat-icon class="chip-icon">location_on</mat-icon>
+              {{ profile.location }}
+            </span>
+            <span class="info-chip" *ngIf="profile.phone">
+              <mat-icon class="chip-icon">phone</mat-icon>
+              {{ profile.phone }}
+            </span>
+          </div>
+
+          <div class="social-links" *ngIf="profile.linkedInUrl || profile.gitHubUrl">
+            <a *ngIf="profile.linkedInUrl" [href]="profile.linkedInUrl" target="_blank" class="social-btn linkedin"
+              mat-stroked-button>
+              <mat-icon>link</mat-icon> LinkedIn
+            </a>
+            <a *ngIf="profile.gitHubUrl" [href]="profile.gitHubUrl" target="_blank" class="social-btn github"
+              mat-stroked-button>
+              <mat-icon>code</mat-icon> GitHub
+            </a>
+          </div>
+        </div>
+      </mat-card>
+
+      <!-- Resume Card -->
+      <mat-card class="card resume-card">
+        <div class="resume-header">
+          <mat-icon class="resume-header-icon">description</mat-icon>
+          <span class="card-title">Resume</span>
+        </div>
+        <mat-divider></mat-divider>
+        <div class="resume-body">
+          <div *ngIf="profile.resumeFile" class="resume-row">
+            <div class="resume-file-icon">
+              <mat-icon>picture_as_pdf</mat-icon>
+            </div>
+            <div>
+              <p class="resume-file-label">Resume.pdf</p>
+              <a [href]="apiBase + profile.resumeFile" target="_blank" class="resume-link">View document →</a>
+            </div>
+          </div>
+          <p *ngIf="!profile.resumeFile" class="no-data">
+            <mat-icon class="no-data-icon">upload_file</mat-icon>
+            No resume uploaded
+          </p>
+          <label *ngIf="isOwnProfile" class="upload-btn">
+            <mat-icon>{{ profile.resumeFile ? 'refresh' : 'upload' }}</mat-icon>
+            {{ profile.resumeFile ? 'Update Resume' : 'Upload Resume' }}
+            <input type="file" accept=".pdf,.doc,.docx" (change)="onResumeSelect($event)" hidden />
+          </label>
+        </div>
+      </mat-card>
+
+    </aside>
+
+    <!-- ══════════════════════════════
+         MAIN CONTENT
+    ══════════════════════════════ -->
+    <main class="main-content">
+
+      <!-- Basic Info -->
+      <mat-card class="card">
+        <div class="card-title-row">
+          <div class="card-title-left">
+            <div class="card-icon-wrap blue">
+              <mat-icon>person_outline</mat-icon>
+            </div>
+            <span class="card-title">Basic Information</span>
+          </div>
+          <button *ngIf="isOwnProfile && !editingBasic" mat-stroked-button class="edit-btn"
+            (click)="editingBasic = true; initForms()">
+            <mat-icon>edit</mat-icon> Edit
+          </button>
+        </div>
+        <mat-divider class="title-divider"></mat-divider>
+
+        <div *ngIf="!editingBasic" class="info-grid">
+          <div class="info-item">
+            <span class="info-label">Full Name</span>
+            <span class="info-val">{{ profile.name }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Email</span>
+            <span class="info-val">{{ profile.email }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Phone</span>
+            <span class="info-val">{{ profile.phone || '—' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Location</span>
+            <span class="info-val">{{ profile.location || '—' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">LinkedIn</span>
+            <a *ngIf="profile.linkedInUrl" [href]="profile.linkedInUrl" target="_blank" class="link-text">{{
+              profile.linkedInUrl }}</a>
+            <span *ngIf="!profile.linkedInUrl" class="info-val">—</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">GitHub</span>
+            <a *ngIf="profile.gitHubUrl" [href]="profile.gitHubUrl" target="_blank" class="link-text">{{
+              profile.gitHubUrl }}</a>
+            <span *ngIf="!profile.gitHubUrl" class="info-val">—</span>
+          </div>
+        </div>
+
+        <div *ngIf="editingBasic" class="form-grid">
+          <mat-form-field appearance="outline" class="full-field">
+            <mat-label>Full Name</mat-label>
+            <input matInput [(ngModel)]="basicForm.name" />
+            <mat-icon matSuffix>person</mat-icon>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="full-field">
+            <mat-label>Phone</mat-label>
+            <input matInput [(ngModel)]="basicForm.phone" />
+            <mat-icon matSuffix>phone</mat-icon>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="full-field">
+            <mat-label>Location</mat-label>
+            <input matInput [(ngModel)]="basicForm.location" />
+            <mat-icon matSuffix>location_on</mat-icon>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="full-field">
+            <mat-label>LinkedIn URL</mat-label>
+            <input matInput [(ngModel)]="basicForm.linkedInUrl" />
+            <mat-icon matSuffix>link</mat-icon>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="full-field span-2">
+            <mat-label>GitHub URL</mat-label>
+            <input matInput [(ngModel)]="basicForm.gitHubUrl" />
+            <mat-icon matSuffix>code</mat-icon>
+          </mat-form-field>
+          <div class="form-actions span-2">
+            <button mat-flat-button class="btn-save" (click)="saveBasic()">
+              <mat-icon>save</mat-icon> Save Changes
+            </button>
+            <button mat-stroked-button class="btn-cancel" (click)="editingBasic = false">Cancel</button>
+          </div>
+        </div>
+      </mat-card>
+
+      <!-- About -->
+      <mat-card class="card">
+        <div class="card-title-row">
+          <div class="card-title-left">
+            <div class="card-icon-wrap purple">
+              <mat-icon>format_quote</mat-icon>
+            </div>
+            <span class="card-title">About</span>
+          </div>
+          <button *ngIf="isOwnProfile && !editingAbout" mat-stroked-button class="edit-btn"
+            (click)="editingAbout = true">
+            <mat-icon>edit</mat-icon> Edit
+          </button>
+        </div>
+        <mat-divider class="title-divider"></mat-divider>
+
+        <p *ngIf="!editingAbout && profile.about" class="about-text">{{ profile.about }}</p>
+        <p *ngIf="!editingAbout && !profile.about" class="no-data">
+          {{ isOwnProfile ? 'Add a short bio about yourself.' : 'No bio added.' }}
+        </p>
+        <div *ngIf="editingAbout">
+          <mat-form-field appearance="outline" style="width:100%">
+            <mat-label>About you</mat-label>
+            <textarea matInput [(ngModel)]="aboutForm" rows="5" placeholder="Write a short bio..."></textarea>
+          </mat-form-field>
+          <div class="form-actions">
+            <button mat-flat-button class="btn-save" (click)="saveAbout()">
+              <mat-icon>save</mat-icon> Save
+            </button>
+            <button mat-stroked-button class="btn-cancel" (click)="editingAbout = false">Cancel</button>
+          </div>
+        </div>
+      </mat-card>
+
+      <!-- Skills -->
+      <mat-card class="card">
+        <div class="card-title-row">
+          <div class="card-title-left">
+            <div class="card-icon-wrap green">
+              <mat-icon>psychology</mat-icon>
+            </div>
+            <span class="card-title">Skills</span>
+          </div>
+          <button *ngIf="isOwnProfile && !editingSkills" mat-stroked-button class="edit-btn"
+            (click)="editingSkills = true; skillsInput = profile.skills || ''">
+            <mat-icon>{{ profile.skills ? 'edit' : 'add' }}</mat-icon>
+            {{ profile.skills ? 'Edit' : 'Add' }}
+          </button>
+        </div>
+        <mat-divider class="title-divider"></mat-divider>
+
+        <div *ngIf="!editingSkills" class="skills-wrap">
+          <mat-chip *ngFor="let s of getSkillsArray()" class="skill-chip">{{ s }}</mat-chip>
+          <p *ngIf="getSkillsArray().length === 0" class="no-data">
+            {{ isOwnProfile ? 'Add your skills.' : 'No skills listed.' }}
+          </p>
+        </div>
+
+        <div *ngIf="editingSkills">
+          <div class="skill-input-row">
+            <mat-form-field appearance="outline" style="flex:1">
+              <mat-label>Add a skill</mat-label>
+              <input matInput [(ngModel)]="newSkill" (keyup.enter)="addSkill()" placeholder="e.g. Angular" />
+              <mat-icon matSuffix>add_circle_outline</mat-icon>
+            </mat-form-field>
+            <button mat-flat-button class="btn-add-skill" (click)="addSkill()">Add</button>
+          </div>
+          <div class="skills-wrap" style="margin-top: 8px;">
+            <mat-chip *ngFor="let s of getSkillsArray()" class="skill-chip removable" (removed)="removeSkill(s)">
+              {{ s }}
+              <mat-icon matChipRemove>cancel</mat-icon>
+            </mat-chip>
+          </div>
+          <div class="form-actions">
+            <button mat-flat-button class="btn-save" (click)="saveSkills()">
+              <mat-icon>save</mat-icon> Save
+            </button>
+            <button mat-stroked-button class="btn-cancel" (click)="editingSkills = false">Cancel</button>
+          </div>
+        </div>
+      </mat-card>
+
+      <!-- Education -->
+      <mat-card class="card">
+        <div class="card-title-row">
+          <div class="card-title-left">
+            <div class="card-icon-wrap orange">
+              <mat-icon>school</mat-icon>
+            </div>
+            <span class="card-title">Education</span>
+          </div>
+          <button *ngIf="isOwnProfile" mat-stroked-button class="edit-btn" (click)="openEduForm()">
+            <mat-icon>add</mat-icon> Add
+          </button>
+        </div>
+        <mat-divider class="title-divider"></mat-divider>
+
+        <div *ngIf="showEduForm" class="sub-form">
+          <div class="form-grid">
+            <mat-form-field appearance="outline" class="full-field">
+              <mat-label>Degree / Course</mat-label>
+              <input matInput [(ngModel)]="eduForm.degree" placeholder="B.E. Computer Science" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="full-field">
+              <mat-label>College / University</mat-label>
+              <input matInput [(ngModel)]="eduForm.college" placeholder="MIT College, Pune" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="full-field">
+              <mat-label>Start Year</mat-label>
+              <input matInput type="number" [(ngModel)]="eduForm.startYear" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="full-field">
+              <mat-label>End Year</mat-label>
+              <input matInput type="number" [(ngModel)]="eduForm.endYear" [disabled]="eduForm.isCurrently" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="full-field">
+              <mat-label>Grade / CGPA</mat-label>
+              <input matInput [(ngModel)]="eduForm.grade" placeholder="8.5 CGPA" />
+            </mat-form-field>
+            <div class="checkbox-row" (click)="eduForm.isCurrently = !eduForm.isCurrently">
+              <div class="custom-checkbox" [class.checked]="eduForm.isCurrently">
+                <mat-icon *ngIf="eduForm.isCurrently" class="check-icon">check</mat-icon>
+              </div>
+              <span class="checkbox-label">Currently studying here</span>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button mat-flat-button class="btn-save" (click)="saveEducation()">
+              <mat-icon>save</mat-icon> {{ editingEduId ? 'Update' : 'Add' }}
+            </button>
+            <button mat-stroked-button class="btn-cancel" (click)="showEduForm = false">Cancel</button>
+          </div>
+        </div>
+
+        <p *ngIf="profile.education?.length === 0 && !showEduForm" class="no-data">
+          {{ isOwnProfile ? 'Add your education details.' : 'No education added.' }}
+        </p>
+
+        <div *ngFor="let edu of profile.education" class="timeline-item">
+          <div class="tl-icon-wrap orange-bg">
+            <mat-icon class="tl-mat-icon">school</mat-icon>
+          </div>
+          <div class="tl-body">
+            <div class="tl-title-row">
+              <strong class="tl-title">{{ edu.degree }}</strong>
+              <div *ngIf="isOwnProfile" class="tl-actions">
+                <button mat-icon-button class="tl-btn" (click)="openEduForm(edu)">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button mat-icon-button class="tl-btn danger" (click)="deleteEducation(edu.educationId!)">
+                  <mat-icon>delete_outline</mat-icon>
+                </button>
+              </div>
+            </div>
+            <p class="tl-sub">{{ edu.college }}</p>
+            <p class="tl-meta">
+              {{ edu.startYear }} — {{ edu.isCurrently ? 'Present' : edu.endYear }}
+              <span *ngIf="edu.grade" class="tl-grade"> · {{ edu.grade }}</span>
+            </p>
+          </div>
+        </div>
+      </mat-card>
+
+      <!-- Experience -->
+      <mat-card class="card">
+        <div class="card-title-row">
+          <div class="card-title-left">
+            <div class="card-icon-wrap blue">
+              <mat-icon>work_outline</mat-icon>
+            </div>
+            <span class="card-title">Work Experience</span>
+          </div>
+          <button *ngIf="isOwnProfile" mat-stroked-button class="edit-btn" (click)="openExpForm()">
+            <mat-icon>add</mat-icon> Add
+          </button>
+        </div>
+        <mat-divider class="title-divider"></mat-divider>
+
+        <div *ngIf="showExpForm" class="sub-form">
+          <div class="form-grid">
+            <mat-form-field appearance="outline" class="full-field">
+              <mat-label>Company</mat-label>
+              <input matInput [(ngModel)]="expForm.company" placeholder="Infosys" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="full-field">
+              <mat-label>Role / Position</mat-label>
+              <input matInput [(ngModel)]="expForm.role" placeholder="Software Developer" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="full-field">
+              <mat-label>Start Date</mat-label>
+              <input matInput type="date" [(ngModel)]="expForm.startDate" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="full-field">
+              <mat-label>End Date</mat-label>
+              <input matInput type="date" [(ngModel)]="expForm.endDate" [disabled]="expForm.isCurrently" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="full-field span-2">
+              <mat-label>Description</mat-label>
+              <textarea matInput [(ngModel)]="expForm.description" rows="3"
+                placeholder="Describe your role..."></textarea>
+            </mat-form-field>
+            <div class="checkbox-row" (click)="expForm.isCurrently = !expForm.isCurrently">
+              <div class="custom-checkbox" [class.checked]="expForm.isCurrently">
+                <mat-icon *ngIf="expForm.isCurrently" class="check-icon">check</mat-icon>
+              </div>
+              <span class="checkbox-label">Currently working here</span>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button mat-flat-button class="btn-save" (click)="saveExperience()">
+              <mat-icon>save</mat-icon> {{ editingExpId ? 'Update' : 'Add' }}
+            </button>
+            <button mat-stroked-button class="btn-cancel" (click)="showExpForm = false">Cancel</button>
+          </div>
+        </div>
+
+        <p *ngIf="profile.experience?.length === 0 && !showExpForm" class="no-data">
+          {{ isOwnProfile ? 'Add your work experience.' : 'No experience added.' }}
+        </p>
+
+        <div *ngFor="let exp of profile.experience" class="timeline-item">
+          <div class="tl-icon-wrap blue-bg">
+            <mat-icon class="tl-mat-icon">work</mat-icon>
+          </div>
+          <div class="tl-body">
+            <div class="tl-title-row">
+              <strong class="tl-title">{{ exp.role }}</strong>
+              <div *ngIf="isOwnProfile" class="tl-actions">
+                <button mat-icon-button class="tl-btn" (click)="openExpForm(exp)">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button mat-icon-button class="tl-btn danger" (click)="deleteExperience(exp.experienceId!)">
+                  <mat-icon>delete_outline</mat-icon>
+                </button>
+              </div>
+            </div>
+            <p class="tl-sub">{{ exp.company }}</p>
+            <p class="tl-meta">
+              {{ formatDate(exp.startDate) }} —
+              {{ exp.isCurrently ? 'Present' : formatDate(exp.endDate) }}
+            </p>
+            <p *ngIf="exp.description" class="tl-desc">{{ exp.description }}</p>
+          </div>
+        </div>
+      </mat-card>
+
+      <!-- Projects -->
+      <mat-card class="card">
+        <div class="card-title-row">
+          <div class="card-title-left">
+            <div class="card-icon-wrap purple">
+              <mat-icon>rocket_launch</mat-icon>
+            </div>
+            <span class="card-title">Projects</span>
+          </div>
+          <button *ngIf="isOwnProfile" mat-stroked-button class="edit-btn" (click)="openProjForm()">
+            <mat-icon>add</mat-icon> Add
+          </button>
+        </div>
+        <mat-divider class="title-divider"></mat-divider>
+
+        <div *ngIf="showProjForm" class="sub-form">
+          <div class="form-grid">
+            <mat-form-field appearance="outline" class="full-field span-2">
+              <mat-label>Project Title</mat-label>
+              <input matInput [(ngModel)]="projForm.title" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="full-field span-2">
+              <mat-label>Description</mat-label>
+              <textarea matInput [(ngModel)]="projForm.description" rows="3"></textarea>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="full-field span-2">
+              <mat-label>Tech Stack</mat-label>
+              <input matInput [(ngModel)]="projForm.techStack" placeholder="Angular, ASP.NET, SQL Server" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="full-field">
+              <mat-label>Live URL</mat-label>
+              <input matInput [(ngModel)]="projForm.projectUrl" />
+              <mat-icon matSuffix>open_in_new</mat-icon>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="full-field">
+              <mat-label>GitHub URL</mat-label>
+              <input matInput [(ngModel)]="projForm.gitHubUrl" />
+              <mat-icon matSuffix>code</mat-icon>
+            </mat-form-field>
+          </div>
+          <div class="form-actions">
+            <button mat-flat-button class="btn-save" (click)="saveProject()">
+              <mat-icon>save</mat-icon> {{ editingProjId ? 'Update' : 'Add' }}
+            </button>
+            <button mat-stroked-button class="btn-cancel" (click)="showProjForm = false">Cancel</button>
+          </div>
+        </div>
+
+        <p *ngIf="profile.projects?.length === 0 && !showProjForm" class="no-data">
+          {{ isOwnProfile ? 'Add your projects.' : 'No projects added.' }}
+        </p>
+
+        <div class="projects-grid">
+          <div *ngFor="let proj of profile.projects" class="project-card">
+            <div class="proj-top">
+              <div class="proj-icon-wrap">
+                <mat-icon>folder_special</mat-icon>
+              </div>
+              <div *ngIf="isOwnProfile" class="tl-actions">
+                <button mat-icon-button class="tl-btn" (click)="openProjForm(proj)">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button mat-icon-button class="tl-btn danger" (click)="deleteProject(proj.projectId!)">
+                  <mat-icon>delete_outline</mat-icon>
+                </button>
+              </div>
+            </div>
+            <strong class="proj-title">{{ proj.title }}</strong>
+            <p *ngIf="proj.description" class="proj-desc">{{ proj.description }}</p>
+            <div *ngIf="proj.techStack" class="tech-pills">
+              <span *ngFor="let t of proj.techStack!.split(',')" class="tech-pill">{{ t.trim() }}</span>
+            </div>
+            <div class="proj-links">
+              <a *ngIf="proj.projectUrl" [href]="proj.projectUrl" target="_blank" class="proj-link">
+                <mat-icon>open_in_new</mat-icon> Live
+              </a>
+              <a *ngIf="proj.gitHubUrl" [href]="proj.gitHubUrl" target="_blank" class="proj-link">
+                <mat-icon>code</mat-icon> GitHub
+              </a>
+            </div>
+          </div>
+        </div>
+      </mat-card>
+
+    </main>
+  </div>
+</div>

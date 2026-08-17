@@ -1,0 +1,122 @@
+<app-navbar></app-navbar>
+
+<div class="sj-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Saved Jobs</h1>
+      <p class="page-sub">{{ savedJobs.length }} position{{ savedJobs.length !== 1 ? 's' : '' }} bookmarked</p>
+    </div>
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-label>Search jobs...</mat-label>
+      <input matInput [(ngModel)]="searchText" placeholder="Title, location, skills…" />
+      <mat-icon matSuffix class="search-icon">search</mat-icon>
+    </mat-form-field>
+  </div>
+
+  <!-- Filter Chips -->
+  <div class="filter-row">
+    <button *ngFor="let f of filters" class="filter-chip" [class.active]="activeFilter === f" (click)="setFilter(f)">
+      {{ f }}
+    </button>
+  </div>
+
+  <!-- Skeleton Loading -->
+  <div class="card-grid" *ngIf="loading">
+    <mat-card class="skeleton-card" *ngFor="let i of [1,2,3,4,5,6]">
+      <mat-card-content>
+        <div class="sk-line sk-title"></div>
+        <div class="sk-line sk-sub"></div>
+        <div class="sk-line sk-short"></div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Empty: No Saved Jobs -->
+  <div class="empty-state" *ngIf="!loading && savedJobs.length === 0">
+    <div class="empty-icon-wrap">
+      <mat-icon class="empty-icon">bookmark_border</mat-icon>
+    </div>
+    <h3>No saved jobs yet</h3>
+    <p>Bookmark jobs you like and find them here.</p>
+    <a routerLink="/jobs" mat-raised-button class="btn-browse">
+      <mat-icon>search</mat-icon> Browse Jobs
+    </a>
+  </div>
+
+  <!-- Empty: No Filter Match -->
+  <div class="empty-state" *ngIf="!loading && savedJobs.length > 0 && filteredJobs.length === 0">
+    <div class="empty-icon-wrap">
+      <mat-icon class="empty-icon">manage_search</mat-icon>
+    </div>
+    <h3>No matches found</h3>
+    <p>Try adjusting your search or filter.</p>
+  </div>
+
+  <!-- Job Cards Grid -->
+  <div class="card-grid" *ngIf="!loading && filteredJobs.length > 0">
+    <mat-card class="job-card" *ngFor="let job of filteredJobs" [class.removing]="removingId === job.savedJobId">
+
+      <!-- Color Accent Bar -->
+      <div class="card-accent-bar" [ngClass]="'accent-' + (job.jobType?.toLowerCase()?.replace(' ', '-'))"></div>
+
+      <mat-card-content>
+
+        <!-- Top Row -->
+        <div class="card-top-row">
+          <div class="company-logo" [ngClass]="'logo-' + (job.jobType?.toLowerCase()?.replace(' ', '-'))">
+            {{ getInitial(job.jobTitle) }}
+          </div>
+          <span class="type-badge" [ngClass]="'type-' + (job.jobType?.toLowerCase()?.replace(' ', '-'))">
+            {{ job.jobType }}
+          </span>
+        </div>
+
+        <!-- Title -->
+        <h2 class="job-title">{{ job.jobTitle }}</h2>
+
+        <!-- Tags -->
+        <div class="job-tags">
+          <span class="tag">
+            <mat-icon class="tag-icon">location_on</mat-icon>
+            {{ job.location }}
+          </span>
+          <span class="tag">
+            <mat-icon class="tag-icon">work_outline</mat-icon>
+            {{ job.category }}
+          </span>
+          <span class="tag salary-tag" *ngIf="job.salary">
+            {{ formatSalary(job.salary) }}
+          </span>
+        </div>
+
+        <!-- Skills -->
+        <div class="skills-row" *ngIf="job.skills">
+          <span class="skill-pill" *ngFor="let s of getSkills(job.skills)">{{ s }}</span>
+        </div>
+
+        <mat-divider class="card-divider"></mat-divider>
+
+        <!-- Footer -->
+        <div class="card-footer">
+          <span class="saved-on">
+            <mat-icon class="date-icon">schedule</mat-icon>
+            Saved {{ formatDate(job.savedDate) }}
+          </span>
+          <div class="card-actions">
+            <a [routerLink]="['/apply', job.jobId]" mat-raised-button class="btn-apply">
+              Apply Now
+            </a>
+            <button mat-icon-button class="btn-remove" (click)="removeJob(job.savedJobId)"
+              [disabled]="removingId === job.savedJobId" matTooltip="Remove">
+              <mat-icon>delete_outline</mat-icon>
+            </button>
+          </div>
+        </div>
+
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+</div>

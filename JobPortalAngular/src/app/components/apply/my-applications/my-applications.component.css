@@ -1,0 +1,355 @@
+:host { display: block; background: #f0f4ff; min-height: 100vh; }
+
+/* ── Page ── */
+.page {
+  max-width: 1050px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem;
+}
+
+/* ── Page Header ── */
+.page-header { margin-bottom: 2rem; }
+
+h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: #1a1d27;
+  margin: 0 0 4px;
+}
+
+.page-header p {
+  color: #9099ab;
+  font-size: 14px;
+  margin: 0;
+}
+
+/* ── Loading ── */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5rem;
+  gap: 1.2rem;
+  color: #9099ab;
+  font-size: 14px;
+}
+
+/* ── Empty State ── */
+.empty-state {
+  text-align: center;
+  padding: 5rem 2rem;
+}
+
+.empty-icon-wrap {
+  width: 68px;
+  height: 68px;
+  background: #e6f1fb;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.2rem;
+}
+
+.empty-icon {
+  font-size: 30px !important;
+  width: 30px !important;
+  height: 30px !important;
+  color: #4f8ef7;
+}
+
+.empty-state h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1a1d27;
+  margin: 0 0 6px;
+}
+
+.empty-state p {
+  color: #9099ab;
+  font-size: 14px;
+  margin: 0 0 1.5rem;
+}
+
+.btn-primary {
+  background: #4f8ef7 !important;
+  color: #fff !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+  height: 42px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  box-shadow: 0 3px 12px rgba(79,142,247,0.28) !important;
+  text-decoration: none;
+}
+
+/* ── Stats Row ── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 180px));
+  gap: 10px;          /* 12px → 10px */
+  margin-bottom: 1.8rem;
+}
+
+.stat-card {
+  border-radius: 14px !important;
+  border: 1px solid #e8edf5 !important;
+  box-shadow: 0 2px 10px rgba(79,142,247,0.06) !important;
+  background: #fff !important;
+}
+
+.stat-card mat-card-content {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 10px 12px !important;
+}
+
+/* ── Stat Icon ── */
+.stat-icon-wrap {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.total-bg       { background: #e6f1fb; }
+.shortlisted-bg { background: #eaf3de; }
+.review-bg      { background: #faeeda; }
+.hired-bg       { background: #e1f5ee; }
+
+.stat-icon {
+  font-size: 14px !important;   /* 17px → 14px */
+  width: 14px !important;
+  height: 14px !important;
+}
+
+.total-bg .stat-icon       { color: #378add; }
+.shortlisted-bg .stat-icon { color: #639922; }
+.review-bg .stat-icon      { color: #ba7517; }
+.hired-bg .stat-icon       { color: #1d9e75; }
+
+/* ── Stat Info ── */
+.stat-info {
+   display: flex;
+  flex-direction: column;
+  gap: 1px;           /* 2px → 1px */
+}
+
+.stat-num {
+  font-size: 18px;    /* 22px → 18px */
+  font-weight: 700;
+  line-height: 1;
+}
+
+.stat-num.total       { color: #1a1d27; }
+.stat-num.shortlisted { color: #3b6d11; }
+.stat-num.review      { color: #854f0b; }
+.stat-num.hired       { color: #0f6e56; }
+
+.stat-lbl {
+  font-size: 11px;    /* 11.5px → 11px */
+  color: #9099ab;
+  font-weight: 500;
+}
+
+/* ── Table Card ── */
+.table-card {
+  border-radius: 16px !important;
+  border: 1px solid #e8edf5 !important;
+  box-shadow: 0 4px 20px rgba(79,142,247,0.08) !important;
+  overflow: hidden;
+}
+
+.table-card mat-card-content {
+  padding: 0 !important;
+}
+
+/* ── Table Top Bar ── */
+.table-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid #f0f4ff;
+  background: #fff;
+}
+
+.table-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1a1d27;
+}
+
+.table-title-icon {
+  font-size: 18px !important;
+  width: 18px !important;
+  height: 18px !important;
+  color: #4f8ef7;
+}
+
+.count-badge {
+  background: #e6f1fb;
+  color: #185fa5;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+
+/* ── Mat Table ── */
+.app-table {
+  width: 100%;
+  background: #fff;
+}
+
+.app-table ::ng-deep .mat-mdc-header-row {
+  background: #f7f9ff;
+  border-bottom: 1.5px solid #e8edf5;
+}
+
+.app-table ::ng-deep .mat-mdc-header-cell {
+  color: #9099ab !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: none !important;
+  padding: 12px 20px !important;
+}
+
+.app-table ::ng-deep .mat-mdc-cell {
+  color: #4a5568 !important;
+  font-size: 13.5px !important;
+  padding: 14px 20px !important;
+  border-bottom: 1px solid #f0f4ff !important;
+}
+
+.app-table ::ng-deep .mat-mdc-row:last-child .mat-mdc-cell {
+  border-bottom: none !important;
+}
+
+.app-table ::ng-deep .mat-mdc-row:hover {
+  background: #f7f9ff !important;
+  transition: background 0.15s;
+}
+
+/* ── Status Left Border on Rows ── */
+.app-table ::ng-deep .status-row-status-shortlisted { border-left: 3px solid #639922 !important; }
+.app-table ::ng-deep .status-row-status-applied     { border-left: 3px solid #378add !important; }
+.app-table ::ng-deep .status-row-status-under-review{ border-left: 3px solid #ba7517 !important; }
+.app-table ::ng-deep .status-row-status-rejected    { border-left: 3px solid #e24b4a !important; }
+.app-table ::ng-deep .status-row-status-hired       { border-left: 3px solid #1d9e75 !important; }
+
+/* ── Cells ── */
+.num-cell {
+  color: #b0bac8 !important;
+  font-size: 13px !important;
+  width: 40px;
+}
+
+.job-title-cell {
+  font-weight: 600 !important;
+  color: #1a1d27 !important;
+}
+
+.location-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.loc-icon {
+  font-size: 13px !important;
+  width: 13px !important;
+  height: 13px !important;
+  color: #9099ab;
+}
+
+/* ── Status Badges ── */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 11px;
+  border-radius: 20px;
+}
+
+.status-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.status-applied {
+  background: #e6f1fb;
+  color: #185fa5;
+}
+.status-applied::before { background: #378add; }
+
+.status-under-review {
+  background: #faeeda;
+  color: #854f0b;
+}
+.status-under-review::before { background: #ba7517; }
+
+.status-shortlisted {
+  background: #eaf3de;
+  color: #3b6d11;
+}
+.status-shortlisted::before { background: #639922; }
+
+.status-rejected {
+  background: #fcebeb;
+  color: #a32d2d;
+}
+.status-rejected::before { background: #e24b4a; }
+
+.status-hired {
+  background: #e1f5ee;
+  color: #0f6e56;
+}
+.status-hired::before { background: #1d9e75; }
+
+/* ── View Button ── */
+.view-btn {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  color: #4f8ef7 !important;
+  border-color: #c5d8fd !important;
+  border-radius: 8px !important;
+  height: 32px !important;
+  padding: 0 10px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  text-decoration: none;
+}
+
+.view-btn mat-icon {
+  font-size: 14px !important;
+  width: 14px !important;
+  height: 14px !important;
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .page { padding: 1.5rem 1rem; }
+  .app-table ::ng-deep .mat-mdc-cell,
+  .app-table ::ng-deep .mat-mdc-header-cell { padding: 10px 12px !important; }
+}

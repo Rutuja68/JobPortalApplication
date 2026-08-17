@@ -1,0 +1,97 @@
+<app-navbar></app-navbar>
+<div class="admin-page">
+  <div class="admin-header">
+    <div>
+      <h1>Admin Dashboard</h1>
+      <p>Welcome back, {{ auth.currentUser?.name }} 👋</p>
+    </div>
+    <a routerLink="/admin/post-job" class="btn-post">+ Post New Job</a>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid">
+    <div class="stat-card blue">
+      <!-- <div class="stat-icon">💼</div> -->
+      <div class="icon-box">
+        <i class="bi bi-briefcase-fill"></i>
+      </div>
+      <div class="stat-info">
+        <div class="stat-num">{{ stats.totalJobs }}</div>
+        <div class="stat-lbl">Active Jobs</div>
+      </div>
+    </div>
+    <div class="stat-card green">
+      <i class="bi bi-people-fill"></i>
+      <!-- <div class="stat-icon">👥</div> -->  
+      <div class="stat-info">
+        <div class="stat-num">{{ stats.totalUsers }}</div>
+        <div class="stat-lbl">Registered Users</div>
+      </div>
+    </div>
+    <div class="stat-card amber">
+      <!-- <div class="stat-icon">📄</div> -->
+       <i class="bi bi-file-earmark-text-fill"></i>
+      <div class="stat-info">
+        <div class="stat-num">{{ stats.totalApplications }}</div>
+        <div class="stat-lbl">Total Applications</div>
+      </div>
+    </div>
+    <div class="stat-card purple">
+      <!-- <div class="stat-icon">🎉</div> -->
+       <i class="bi bi-person-check-fill"></i>
+      <div class="stat-info">
+        <div class="stat-num">{{ stats.totalHired }}</div>
+        <div class="stat-lbl">Hired</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Jobs Table -->
+  <div class="section">
+    <div class="section-header">
+      <h2>All Job Postings</h2>
+      <span class="count-badge">{{ jobs.length }} total</span>
+    </div>
+
+    <div *ngIf="loading" class="loading-text">Loading...</div>
+
+    <div class="table-container" *ngIf="!loading">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Job Title</th>
+            <th>Category</th>
+            <th>Location</th>
+            <th>Type</th>
+            <th>Status</th>
+            <th>Posted</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let job of jobs">
+            <td class="title-cell">{{ job.title }}</td>
+            <td>{{ job.category }}</td>
+            <td>{{ job.location }}</td>
+            <td><span class="type-pill">{{ job.jobType }}</span></td>
+            <td>
+              <span class="status-dot" [class.active]="job.isActive" [class.inactive]="!job.isActive">
+                {{ job.isActive ? 'Active' : 'Closed' }}
+              </span>
+            </td>
+            <td>{{ job.createdDate | date:'dd MMM' }}</td>
+            <td class="actions-cell">
+              <a [routerLink]="['/admin/applicants', job.jobId]" class="action-btn blue-btn">Applicants</a>
+
+              <a [routerLink]="['/admin/edit-job', job.jobId]" class="action-btn amber-btn">Edit</a>
+
+              <button class="action-btn red-btn" (click)="deleteJob(job)" [disabled]="deletingId === job.jobId">
+                {{ deletingId === job.jobId ? '...' : 'Delete' }}
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,293 @@
+/* ============================================================
+   ADD THESE STYLES to job-detail.component.css
+   ============================================================ */
+
+/* ── Recruiter Card ── */
+.recruiter-section { margin-top: 8px; }
+
+.recruiter-card {
+  display: flex;
+  gap: 20px;
+  background: #161b27;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 14px;
+  padding: 22px;
+  align-items: flex-start;
+  margin-top: 12px;
+}
+
+.recruiter-logo-wrap { flex-shrink: 0; }
+
+.recruiter-logo {
+  width: 72px;
+  height: 72px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+.recruiter-logo-placeholder {
+  width: 72px;
+  height: 72px;
+  border-radius: 12px;
+  background: rgba(99,179,237,0.1);
+  border: 1px solid rgba(99,179,237,0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 700;
+  color: #63b3ed;
+}
+
+.recruiter-info { flex: 1; min-width: 0; }
+
+.recruiter-name {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.recruiter-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.recruiter-tag {
+  font-size: 12px;
+  color: #a0aec0;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+
+.recruiter-desc {
+  font-size: 13px;
+  color: #a0aec0;
+  line-height: 1.65;
+  margin: 0 0 12px;
+}
+
+.recruiter-website {
+  font-size: 13px;
+  color: #63b3ed;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.recruiter-website:hover { text-decoration: underline; }
+
+/* ── Sidebar company card ── */
+.company-sidebar-card { margin-top: 14px; }
+
+.sidebar-company {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sidebar-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid rgba(255,255,255,0.1);
+  flex-shrink: 0;
+}
+
+.sidebar-logo-placeholder {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: rgba(99,179,237,0.1);
+  border: 1px solid rgba(99,179,237,0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: #63b3ed;
+  flex-shrink: 0;
+}
+
+.sidebar-company-name {
+  margin: 0 0 3px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.sidebar-company-industry {
+  margin: 0;
+  font-size: 11px;
+  color: #4a5568;
+}
+
+
+/* ============================================================
+   admin-recruiter.component.css  — new file
+   ============================================================ */
+
+/*
+  Copy this to:
+  src/app/components/admin/admin-recruiter/admin-recruiter.component.css
+*/
+
+.recruiter-setup-page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 32px 24px;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.page-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #e2e8f0;
+  margin: 0 0 6px;
+}
+
+.page-sub {
+  font-size: 13px;
+  color: #4a5568;
+  margin: 0 0 28px;
+}
+
+.setup-card {
+  background: #161b27;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.card-section-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #63b3ed;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin: 0 0 18px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.form-group label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #7e8fa8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.form-group input,
+.form-group textarea {
+  background: #0d1117;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: #e2e8f0;
+  font-size: 13px;
+  font-family: 'DM Sans', sans-serif;
+  transition: border-color 0.15s;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: rgba(99,179,237,0.4);
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+  color: #4a5568;
+}
+
+textarea { resize: vertical; min-height: 90px; }
+
+.logo-preview-wrap {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.logo-preview {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+.logo-placeholder {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  background: rgba(99,179,237,0.08);
+  border: 1px dashed rgba(99,179,237,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #4a5568;
+  font-size: 22px;
+}
+
+.upload-logo-btn {
+  background: rgba(99,179,237,0.1);
+  color: #63b3ed;
+  border: 1px solid rgba(99,179,237,0.25);
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.btn-save {
+  background: #63b3ed;
+  color: #0d1117;
+  border: none;
+  border-radius: 10px;
+  padding: 11px 28px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: opacity 0.15s;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.btn-save:hover { opacity: 0.88; }
+
+.toast {
+  position: fixed;
+  top: 80px;
+  right: 24px;
+  background: rgba(104,211,145,0.15);
+  color: #68d391;
+  border: 1px solid rgba(104,211,145,0.3);
+  border-radius: 10px;
+  padding: 11px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  z-index: 999;
+  animation: slideIn 0.2s ease;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}

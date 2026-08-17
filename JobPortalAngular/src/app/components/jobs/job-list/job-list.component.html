@@ -1,0 +1,159 @@
+<app-navbar></app-navbar>
+
+<!-- ── Hero ── -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">
+      <mat-icon class="badge-icon">rocket_launch</mat-icon>
+      India's #1 Job Portal
+    </div>
+    <h1>Find Your <span class="accent">Dream Job</span></h1>
+    <p class="hero-sub">Discover {{ allJobs.length }}+ opportunities across India</p>
+
+    <!-- Search Bar -->
+    <div class="search-bar">
+      <div class="search-field">
+        <mat-icon class="search-field-icon">search</mat-icon>
+        <input [(ngModel)]="keyword" (ngModelChange)="onSearch()"
+               placeholder="Job title, skills..." class="search-input" />
+      </div>
+
+      <div class="search-divider"></div>
+
+      <div class="search-field">
+        <mat-icon class="search-field-icon">location_on</mat-icon>
+        <input [(ngModel)]="location" (ngModelChange)="onSearch()"
+               placeholder="Location" class="search-input" />
+      </div>
+
+      <div class="search-divider"></div>
+
+      <div class="search-field">
+        <mat-icon class="search-field-icon">category</mat-icon>
+        <select [(ngModel)]="category" (ngModelChange)="onSearch()" class="select-input">
+          <option value="">All Categories</option>
+          <option *ngFor="let c of categories" [value]="c">{{ c }}</option>
+        </select>
+      </div>
+
+      <button mat-flat-button class="btn-search" (click)="onSearch()">
+        <mat-icon>search</mat-icon> Search
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ── Main ── -->
+<div class="main-container">
+
+  <!-- Filters Row -->
+  <div class="filters-row">
+    <span class="results-count">
+      <strong>{{ jobs.length }}</strong> jobs found
+    </span>
+    <div class="type-filters">
+      <button *ngFor="let t of jobTypes"
+              [class.active]="selectedType === t"
+              class="filter-pill"
+              (click)="filterByType(t)">
+        {{ t }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading Skeletons -->
+  <div *ngIf="loading" class="loading-grid">
+    <div *ngFor="let i of [1,2,3,4,5,6]" class="skeleton-card">
+      <div class="skeleton-header">
+        <div class="skeleton-avatar"></div>
+        <div class="skeleton-lines">
+          <div class="skeleton-line w70"></div>
+          <div class="skeleton-line w40"></div>
+        </div>
+      </div>
+      <div class="skeleton-line w90" style="margin-bottom:8px"></div>
+      <div class="skeleton-line w60"></div>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!loading && jobs.length === 0" class="empty-state">
+    <div class="empty-icon-wrap">
+      <mat-icon class="empty-icon">search_off</mat-icon>
+    </div>
+    <h3>No jobs found</h3>
+    <p>Try different keywords or clear your filters</p>
+    <button mat-stroked-button class="btn-clear" (click)="clearFilters()">
+      <mat-icon>refresh</mat-icon> Clear Filters
+    </button>
+  </div>
+
+  <!-- Job Grid -->
+  <div class="jobs-grid" *ngIf="!loading && jobs.length > 0">
+    <mat-card *ngFor="let job of jobs"
+              class="job-card"
+              [routerLink]="['/jobs', job.jobId]">
+
+      <!-- Card Header -->
+      <div class="card-header">
+        <div class="company-logo">{{ job.title[0] }}</div>
+        <div class="job-meta">
+          <h3 class="job-title">{{ job.title }}</h3>
+          <span class="company-name">{{ job.postedByName || 'Company' }}</span>
+        </div>
+        <span class="job-type-badge"
+              [class]="'type-' + (job.jobType?.toLowerCase()?.replace(' ', '-') || '')">
+          {{ job.jobType }}
+        </span>
+      </div>
+
+      <!-- Tags Row -->
+      <div class="card-tags">
+        <span class="tag">
+          <mat-icon class="tag-icon">location_on</mat-icon>
+          {{ job.location }}
+        </span>
+        <span class="tag">
+          <mat-icon class="tag-icon">payments</mat-icon>
+          {{ job.salary ? ('₹' + (job.salary/100000).toFixed(1) + ' LPA') : 'Not disclosed' }}
+        </span>
+        <span class="tag">
+          <mat-icon class="tag-icon">label_outline</mat-icon>
+          {{ job.category }}
+        </span>
+      </div>
+
+      <!-- Description -->
+      <p class="job-desc">{{ job.description | slice:0:115 }}...</p>
+
+      <!-- Skills -->
+      <div class="skills-row" *ngIf="job.skills">
+        <span *ngFor="let s of job.skills.split(',').slice(0,4)"
+              class="skill-tag">{{ s.trim() }}</span>
+      </div>
+
+      <!-- Footer -->
+      <div class="card-footer">
+        <span class="posted-date">
+          <mat-icon class="date-icon">schedule</mat-icon>
+          {{ job.createdDate | date:'dd MMM yyyy' }}
+        </span>
+        <div class="footer-actions">
+          <a [routerLink]="['/apply', job.jobId]"
+             mat-flat-button class="btn-apply"
+             *ngIf="auth.isUser"
+             (click)="$event.stopPropagation()">
+            Apply Now
+          </a>
+          <a [routerLink]="['/jobs', job.jobId]"
+             mat-stroked-button class="btn-view"
+             (click)="$event.stopPropagation()">
+            View
+          </a>
+        </div>
+      </div>
+
+    </mat-card>
+  </div>
+
+</div>

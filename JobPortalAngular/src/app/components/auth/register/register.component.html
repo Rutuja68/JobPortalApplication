@@ -1,0 +1,85 @@
+<div class="auth-topbar">
+  <img src="assets/hirehub-logo.jpeg" alt="HireHub" class="topbar-logo" />
+</div>
+
+
+
+<div class="auth-page">
+  <div class="auth-card">
+
+    <!-- Header -->
+    <div class="auth-header">
+      <div class="auth-icon-wrap">
+        <mat-icon class="auth-icon">person_add</mat-icon>
+      </div>
+      <h1>Create Account</h1>
+      <p>Join HireHub and find your dream job</p>
+    </div>
+
+    <!-- Form -->
+    <form (ngSubmit)="onRegister()" class="auth-form">
+
+      <!-- Full Name -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Full Name</mat-label>
+        <input matInput type="text" [(ngModel)]="form.name" name="name"
+               placeholder="Rahul Sharma" required />
+        <mat-icon matSuffix class="field-icon">person_outline</mat-icon>
+      </mat-form-field>
+      
+
+      <!-- Email -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Email Address</mat-label>
+        <input matInput type="email" [(ngModel)]="form.email" name="email"
+               placeholder="rahul@example.com" required />
+        <mat-icon matSuffix class="field-icon">mail_outline</mat-icon>
+      </mat-form-field>
+
+      <!-- Phone -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Phone Number</mat-label>
+        <input matInput type="tel" [(ngModel)]="form.phone" name="phone"
+               placeholder="+91 9876543210" />
+        <mat-icon matSuffix class="field-icon">phone_outline</mat-icon>
+      </mat-form-field>
+
+      <!-- Password -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Password</mat-label>
+        <input matInput [type]="showPass ? 'text' : 'password'"
+               [(ngModel)]="form.password" name="password"
+               placeholder="Min 8 characters" required />
+        <button mat-icon-button matSuffix type="button"
+                class="toggle-btn" (click)="showPass = !showPass">
+          <mat-icon class="field-icon">{{ showPass ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+      </mat-form-field>
+
+      <!-- Error -->
+      <div class="error-box" *ngIf="errorMsg">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ errorMsg }}</span>
+      </div>
+
+      <!-- Success -->
+      <div class="success-box" *ngIf="successMsg">
+        <mat-icon>check_circle_outline</mat-icon>
+        <span>{{ successMsg }}</span>
+      </div>
+
+      <!-- Submit -->
+      <button type="submit" class="btn-submit" [disabled]="loading">
+        <mat-spinner *ngIf="loading" diameter="18"></mat-spinner>
+        <span *ngIf="!loading">Create Account</span>
+      </button>
+
+    </form>
+
+    <!-- Footer -->
+    <p class="auth-footer">
+      Already have an account? <a routerLink="/login" class="login-link">Sign in</a>
+    </p>
+
+  </div>
+</div>

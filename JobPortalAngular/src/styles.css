@@ -1,0 +1,85 @@
+/* ── src/styles.css — Global Styles (Light Theme) ──────────────────────── */
+
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  scroll-behavior: smooth;
+  height: 100%;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: #f5f7fa;
+  color: #1a1d27;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  margin: 0;
+  height: 100%;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #e8ecf2; }
+::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.18); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.30); }
+
+/* ── Global focus (non-Material inputs only) ── */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #4f8ef7;
+  outline-offset: 2px;
+}
+
+/* ── Smooth transitions ── */
+a, button { transition: all 0.15s ease; }
+
+/* ── Dropdowns ── */
+select,
+select option {
+  background-color: #ffffff !important;
+  color: #1a1d27 !important;
+}
+
+/* ── Angular Material primary color override ── */
+:root {
+  --mdc-filled-button-container-color: #4f8ef7;
+  --mdc-filled-button-label-text-color: #ffffff;
+  --mdc-outlined-text-field-focus-outline-color: #4f8ef7;
+  --mdc-outlined-text-field-focus-label-text-color: #4f8ef7;
+  --mat-form-field-focus-select-arrow-color: #4f8ef7;
+}
+
+/* ── Fix browser autofill blue/yellow highlight globally ── */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 40px #f7f9ff inset !important;
+  -webkit-text-fill-color: #1a1d27 !important;
+  caret-color: #4f8ef7 !important;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+/* ── Remove blue focus outline on Material inputs globally ── */
+.mat-mdc-input-element:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.mdc-line-ripple,
+.mdc-line-ripple::after,
+.mdc-line-ripple::before {
+  display: none !important;
+}
+
+/* Global fix */
+.mat-mdc-form-field {
+  outline: none !important;
+}
+
+* {
+  outline: none !important;
+}

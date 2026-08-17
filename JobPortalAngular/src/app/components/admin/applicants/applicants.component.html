@@ -1,0 +1,49 @@
+<app-navbar></app-navbar>
+    <div class="page">
+      <div class="page-header">
+        <a routerLink="/admin/dashboard" class="back-link">← Back to Dashboard</a>
+        <h1>Job Applicants</h1>
+        <p>{{ applicants.length }} people applied for this position</p>
+      </div>
+
+      <div *ngIf="loading" class="loading-text">Loading applicants...</div>
+
+      <div *ngIf="!loading && applicants.length === 0" class="empty-state">
+        <span>👤</span>
+        <h3>No applicants yet</h3>
+        <p>Applications will appear here once users start applying</p>
+      </div>
+
+      <div class="table-container" *ngIf="!loading && applicants.length > 0">
+        <table class="app-table">
+          <thead>
+            <tr>
+              <th>#</th><th>Applicant Name</th><th>Email</th><th>Phone</th>
+              <th>Applied On</th><th>Resume</th><th>Status</th><th>Update Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let a of applicants; let i = index">
+              <td>{{ i + 1 }}</td>
+              <td class="name-cell">{{ a.name }}</td>
+              <td>{{ a.email }}</td>
+              <td>{{ a.phone || '-' }}</td>
+              <td>{{ a.appliedDate | date:'dd MMM yyyy' }}</td>
+              <td>
+                <a [href]="a.resumePath" target="_blank" class="resume-link">📄 View</a>
+              </td>
+              <td><span class="status-badge" [class]="statusClass(a.status)">{{ a.status }}</span></td>
+              <td>
+                <select class="status-select" [value]="a.status" (change)="updateStatus(a, $event)">
+                  <option value="Applied">Applied</option>
+                  <option value="Under Review">Under Review</option>
+                  <option value="Shortlisted">Shortlisted</option>
+                  <option value="Rejected">Rejected</option>
+                  <option value="Hired">Hired</option>
+                </select>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>

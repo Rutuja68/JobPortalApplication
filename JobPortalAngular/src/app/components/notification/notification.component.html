@@ -1,0 +1,91 @@
+<div class="notif-wrapper">
+
+  <!-- Bell Button -->
+  <button class="bell-btn" (click)="togglePanel()"
+          [class.active]="isOpen" aria-label="Notifications">
+    <mat-icon class="bell-icon">notifications_none</mat-icon>
+    <span class="badge" *ngIf="unreadCount > 0">{{ unreadCount > 9 ? '9+' : unreadCount }}</span>
+  </button>
+
+  <!-- Panel -->
+  <div class="notif-panel" [class.open]="isOpen">
+
+    <!-- Top accent bar -->
+    <div class="panel-accent-bar"></div>
+
+    <!-- Header -->
+    <div class="panel-header">
+      <div class="header-left">
+        <span class="header-title">Activity</span>
+        <span class="unread-pill" *ngIf="unreadCount > 0">
+          {{ unreadCount }} new
+        </span>
+      </div>
+      <div class="header-actions">
+        <button class="icon-action-btn" *ngIf="unreadCount > 0"
+                (click)="markAllRead()" title="Mark all read">
+          <mat-icon>done_all</mat-icon>
+        </button>
+        <button class="icon-action-btn icon-action-btn--danger"
+                *ngIf="notifications.length > 0"
+                (click)="clearAll()" title="Clear all">
+          <mat-icon>delete_outline</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div class="state-box" *ngIf="loading">
+      <div class="loading-dots">
+        <span></span><span></span><span></span>
+      </div>
+      <p>Loading activity...</p>
+    </div>
+
+    <!-- Empty -->
+    <div class="state-box" *ngIf="!loading && notifications.length === 0">
+      <div class="empty-visual">
+        <mat-icon class="empty-bell">notifications_none</mat-icon>
+        <div class="empty-ring ring-1"></div>
+        <div class="empty-ring ring-2"></div>
+      </div>
+      <p class="empty-title">All quiet here</p>
+      <p class="empty-sub">We'll notify you when something happens</p>
+    </div>
+
+    <!-- List -->
+    <ul class="notif-list" *ngIf="!loading && notifications.length > 0">
+      <li class="notif-item"
+          *ngFor="let n of notifications; let i = index"
+          [class.unread]="!n.isRead"
+          (click)="markRead(n.notifId)"
+          [style.animation-delay]="(i * 0.05) + 's'">
+
+        <!-- Timeline dot -->
+        <div class="timeline-dot" [class.dot-unread]="!n.isRead"></div>
+
+        <!-- Content -->
+        <div class="notif-content">
+          <div class="notif-top">
+            <span class="notif-emoji">{{ getTypeIcon(n.type) }}</span>
+            <p class="item-msg">{{ n.message }}</p>
+            <div class="unread-indicator" *ngIf="!n.isRead"></div>
+          </div>
+          <div class="notif-meta">
+            <mat-icon class="meta-icon">schedule</mat-icon>
+            <span>{{ timeAgo(n.createdDate) }}</span>
+            <span class="meta-dot">·</span>
+            <span class="notif-type-label">{{ n.type || 'Alert' }}</span>
+          </div>
+        </div>
+
+      </li>
+    </ul>
+
+    <!-- Footer -->
+    <div class="panel-footer" *ngIf="!loading && notifications.length > 0">
+      <span>{{ notifications.length }} total · {{ unreadCount }} unread</span>
+    </div>
+
+  </div>
+</div>

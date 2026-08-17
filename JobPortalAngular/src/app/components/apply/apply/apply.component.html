@@ -1,0 +1,74 @@
+<app-navbar></app-navbar>
+
+<div class="apply-page">
+  <div class="apply-card mat-elevation-z3">
+
+    <!-- Header -->
+    <div class="apply-header">
+      <a routerLink="/jobs" class="back-link">
+        <mat-icon class="back-icon">arrow_back</mat-icon> Back to Jobs
+      </a>
+      <h1>Apply for Position</h1>
+      <p *ngIf="job" class="job-ref">
+        <mat-icon class="ref-icon">work_outline</mat-icon>
+        {{ job.title }} · {{ job.location }}
+      </p>
+    </div>
+
+    <form (ngSubmit)="onSubmit()" class="apply-form">
+
+      <!-- Resume Upload Zone -->
+      <div class="upload-zone" [class.has-file]="resumeFile" (click)="fileInput.click()">
+        <input #fileInput type="file" accept=".pdf,.doc,.docx" (change)="onFileSelect($event)" hidden />
+
+        <div *ngIf="!resumeFile" class="upload-prompt">
+          <mat-icon class="upload-icon">upload_file</mat-icon>
+          <p>Click to upload your resume</p>
+          <span class="upload-hint">PDF, DOC, DOCX — Max 5MB</span>
+        </div>
+
+        <div *ngIf="resumeFile" class="upload-ready">
+          <mat-icon class="file-ok-icon">check_circle</mat-icon>
+          <span>{{ resumeFile.name }}</span>
+          <button mat-icon-button type="button" class="remove-file"
+            (click)="$event.stopPropagation(); resumeFile=null">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <!-- Cover Letter -->
+      <mat-form-field appearance="outline" class="full-width" floatLabel="always">
+        <mat-label>Cover Letter <span class="optional">(Optional)</span></mat-label>
+        <textarea matInput [(ngModel)]="coverLetter" name="coverLetter" rows="5"
+          placeholder="Tell the employer why you're a great fit for this role..."></textarea>
+        <mat-hint>Briefly describe why you're the best candidate</mat-hint>
+      </mat-form-field>
+
+      <!-- Error -->
+      <mat-card class="msg-box error-box" *ngIf="errorMsg">
+        <mat-card-content>
+          <mat-icon class="msg-icon">error_outline</mat-icon>
+          <span>{{ errorMsg }}</span>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Success -->
+      <mat-card class="msg-box success-box" *ngIf="successMsg">
+        <mat-card-content>
+          <mat-icon class="msg-icon">check_circle_outline</mat-icon>
+          <span>{{ successMsg }}</span>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Submit -->
+      <button mat-raised-button class="btn-submit"
+        type="submit" [disabled]="loading || !resumeFile">
+        <mat-spinner *ngIf="loading" diameter="20" class="btn-spinner"></mat-spinner>
+        <mat-icon *ngIf="!loading">send</mat-icon>
+        <span *ngIf="!loading">Submit Application</span>
+      </button>
+
+    </form>
+  </div>
+</div>

@@ -1,0 +1,303 @@
+<app-navbar></app-navbar>
+
+<div class="matcher-page">
+  <div class="matcher-container">
+
+    <!-- ── Header ── -->
+    <div class="matcher-header">
+      <a [routerLink]="['/jobs', jobId]" class="back-link">
+        <mat-icon class="back-icon">arrow_back</mat-icon>
+        Back to Job
+      </a>
+      <div class="header-title-row">
+        <div class="ai-badge">
+          <mat-icon class="ai-icon">smart_toy</mat-icon>
+          AI Powered
+        </div>
+        <h1>Resume Matcher</h1>
+      </div>
+      <p class="job-name" *ngIf="job">
+        <mat-icon class="job-icon">work_outline</mat-icon>
+        Matching against: <strong>{{ job.title }}</strong>
+      </p>
+    </div>
+
+    <!-- ── Input Section ── -->
+    <mat-card class="input-card" *ngIf="!result">
+
+      <!-- Tab Toggle -->
+      <div class="tab-toggle">
+        <button class="tab-btn" [class.active]="activeTab === 'file'" (click)="activeTab='file'">
+          <mat-icon>upload_file</mat-icon>
+          Upload Resume
+        </button>
+        <button class="tab-btn" [class.active]="activeTab === 'text'" (click)="activeTab='text'">
+          <mat-icon>edit_note</mat-icon>
+          Paste Text
+        </button>
+      </div>
+
+      <!-- File Upload Tab -->
+      <div *ngIf="activeTab === 'file'" class="tab-content">
+        <div class="upload-zone" (click)="fileInput.click()" [class.has-file]="resumeFile">
+          <input #fileInput type="file" accept=".pdf,.doc,.docx,.txt" (change)="onFileSelect($event)" hidden />
+
+          <div *ngIf="!resumeFile" class="upload-prompt">
+            <div class="upload-icon-wrap">
+              <mat-icon class="upload-icon">cloud_upload</mat-icon>
+            </div>
+            <p class="upload-title">Click to upload your resume</p>
+            <span class="upload-hint">Drag & drop or click to browse</span>
+            <div class="upload-formats">
+              <span class="fmt-tag">PDF</span>
+              <span class="fmt-tag">DOCX</span>
+              <span class="fmt-tag">TXT</span>
+            </div>
+          </div>
+
+          <div *ngIf="resumeFile" class="file-ready">
+            <div class="file-icon-wrap">
+              <mat-icon>description</mat-icon>
+            </div>
+            <div class="file-info">
+              <p class="file-name">{{ resumeFile.name }}</p>
+              <span class="file-ready-label">Ready to analyze</span>
+            </div>
+            <button class="remove-btn" (click)="$event.stopPropagation(); resumeFile=null">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <div class="error-msg" *ngIf="errorMsg">
+          <mat-icon>error_outline</mat-icon> {{ errorMsg }}
+        </div>
+
+        <button class="btn-analyze" (click)="analyzeFile()" [disabled]="loading || !resumeFile">
+          <mat-spinner *ngIf="loading" diameter="20" class="btn-spinner"></mat-spinner>
+          <mat-icon *ngIf="!loading">search</mat-icon>
+          <span>{{ loading ? 'Analyzing...' : 'Analyze Resume' }}</span>
+        </button>
+      </div>
+
+      <!-- Text Tab -->
+      <div *ngIf="activeTab === 'text'" class="tab-content">
+        <mat-form-field appearance="outline" class="text-field">
+          <mat-label>Paste your resume content</mat-label>
+          <textarea matInput [(ngModel)]="resumeText" rows="11"
+            placeholder="Skills: Angular, C#, SQL...&#10;Experience: 2 years&#10;Projects: ...">
+          </textarea>
+          <mat-icon matSuffix>article</mat-icon>
+        </mat-form-field>
+
+        <div class="error-msg" *ngIf="errorMsg">
+          <mat-icon>error_outline</mat-icon> {{ errorMsg }}
+        </div>
+
+        <button class="btn-analyze" (click)="analyzeText()" [disabled]="loading || !resumeText.trim()">
+          <mat-spinner *ngIf="loading" diameter="20" class="btn-spinner"></mat-spinner>
+          <mat-icon *ngIf="!loading">search</mat-icon>
+          <span>{{ loading ? 'Analyzing...' : 'Analyze Text' }}</span>
+        </button>
+      </div>
+    </mat-card>
+
+    <!-- ══════════════════════════════
+         RESULTS SECTION
+    ══════════════════════════════ -->
+    <div class="results-section" *ngIf="result">
+
+      <!-- Score Hero -->
+      <mat-card class="score-hero" [style.borderColor]="result.gradeColor">
+        <div class="score-glow" [style.background]="result.gradeColor + '18'"></div>
+        <div class="score-ring-wrap">
+          <svg width="150" height="150" class="score-ring">
+            <circle cx="75" cy="75" r="58" fill="none" stroke="#e8eef8" stroke-width="10" />
+            <circle cx="75" cy="75" r="58" fill="none" [attr.stroke]="result.gradeColor" stroke-width="10"
+              stroke-linecap="round" [attr.stroke-dasharray]="2 * 3.14159 * 58"
+              [attr.stroke-dashoffset]="getCircleOffset(result.matchPercent)" transform="rotate(-90 75 75)"
+              style="transition: stroke-dashoffset 1.2s ease" />
+          </svg>
+          <div class="score-center">
+            <span class="score-num" [style.color]="result.gradeColor">
+              {{ result.matchPercent }}%
+            </span>
+            <span class="score-label">Match</span>
+          </div>
+        </div>
+        <div class="score-right">
+          <div class="grade-badge" [style.background]="result.gradeColor + '18'" [style.color]="result.gradeColor"
+            [style.borderColor]="result.gradeColor + '40'">
+            {{ result.grade }}
+          </div>
+          <p class="score-desc">Resume match score for <strong>{{ job?.title }}</strong></p>
+        </div>
+      </mat-card>
+
+      <!-- Suggestion Box -->
+      <mat-card class="suggestion-card" [style.borderLeftColor]="result.gradeColor">
+        <div class="suggestion-icon-wrap" [style.background]="result.gradeColor + '18'">
+          <mat-icon [style.color]="result.gradeColor">lightbulb</mat-icon>
+        </div>
+        <p class="suggestion-text">{{ result.suggestion }}</p>
+      </mat-card>
+
+      <!-- Score Breakdown -->
+      <mat-card class="section-card">
+        <div class="section-header">
+          <div class="section-icon-wrap blue">
+            <mat-icon>bar_chart</mat-icon>
+          </div>
+          <h3>Score Breakdown</h3>
+        </div>
+        <mat-divider class="section-divider"></mat-divider>
+        <div class="breakdown-grid">
+
+          <div class="score-bar-item">
+            <div class="bar-label">
+              <div class="bar-label-left">
+                <mat-icon class="bar-icon">psychology</mat-icon>
+                <span>Skills Match</span>
+              </div>
+              <span class="bar-pct" [style.color]="getBarColor(result.skillScore)">
+                {{ result.skillScore }}%
+              </span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" [style.width]="getBarWidth(result.skillScore)"
+                [style.background]="getBarColor(result.skillScore)">
+              </div>
+            </div>
+          </div>
+
+          <div class="score-bar-item">
+            <div class="bar-label">
+              <div class="bar-label-left">
+                <mat-icon class="bar-icon">trending_up</mat-icon>
+                <span>Experience</span>
+              </div>
+              <span class="bar-pct" [style.color]="getBarColor(result.experienceScore)">
+                {{ result.experienceScore }}%
+              </span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" [style.width]="getBarWidth(result.experienceScore)"
+                [style.background]="getBarColor(result.experienceScore)">
+              </div>
+            </div>
+          </div>
+
+          <div class="score-bar-item">
+            <div class="bar-label">
+              <div class="bar-label-left">
+                <mat-icon class="bar-icon">key</mat-icon>
+                <span>Keywords</span>
+              </div>
+              <span class="bar-pct" [style.color]="getBarColor(result.keywordScore)">
+                {{ result.keywordScore }}%
+              </span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" [style.width]="getBarWidth(result.keywordScore)"
+                [style.background]="getBarColor(result.keywordScore)">
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </mat-card>
+
+      <!-- Skills Analysis -->
+      <div class="skills-row">
+        <mat-card class="section-card skills-card matched-card" *ngIf="result.matchedSkills.length > 0">
+          <div class="section-header">
+            <div class="section-icon-wrap green">
+              <mat-icon>check_circle</mat-icon>
+            </div>
+            <h3>Matched Skills
+              <span class="skills-count">{{ result.matchedSkills.length }}/{{ result.totalJobSkills }}</span>
+            </h3>
+          </div>
+          <mat-divider class="section-divider"></mat-divider>
+          <div class="skills-chips">
+            <span *ngFor="let s of result.matchedSkills" class="chip chip-matched">
+              <mat-icon class="chip-icon">done</mat-icon>{{ s }}
+            </span>
+          </div>
+        </mat-card>
+
+        <mat-card class="section-card skills-card missing-card" *ngIf="result.missingSkills.length > 0">
+          <div class="section-header">
+            <div class="section-icon-wrap red">
+              <mat-icon>cancel</mat-icon>
+            </div>
+            <h3>Missing Skills
+              <span class="skills-count missing">{{ result.missingSkills.length }}</span>
+            </h3>
+          </div>
+          <mat-divider class="section-divider"></mat-divider>
+          <div class="skills-chips">
+            <span *ngFor="let s of result.missingSkills" class="chip chip-missing">
+              <mat-icon class="chip-icon">close</mat-icon>{{ s }}
+            </span>
+          </div>
+        </mat-card>
+      </div>
+
+      <!-- Resume Sections -->
+      <mat-card class="section-card" *ngIf="result.sectionsFound.length > 0">
+        <div class="section-header">
+          <div class="section-icon-wrap purple">
+            <mat-icon>list_alt</mat-icon>
+          </div>
+          <h3>Resume Sections Detected</h3>
+        </div>
+        <mat-divider class="section-divider"></mat-divider>
+        <div class="sections-chips">
+          <span *ngFor="let s of result.sectionsFound" class="section-chip">
+            <mat-icon class="section-chip-icon">check</mat-icon>{{ s }}
+          </span>
+        </div>
+      </mat-card>
+
+      <!-- Experience Info -->
+      <mat-card class="section-card exp-card">
+        <div class="section-header">
+          <div class="section-icon-wrap orange">
+            <mat-icon>work_history</mat-icon>
+          </div>
+          <h3>Experience Match</h3>
+        </div>
+        <mat-divider class="section-divider"></mat-divider>
+        <div class="exp-grid">
+          <div class="exp-item">
+            <span class="exp-label">Required</span>
+            <span class="exp-val">
+              {{ result.requiredYearsExp > 0 ? result.requiredYearsExp + '+ Years' : 'Any' }}
+            </span>
+          </div>
+          <mat-divider vertical class="exp-divider"></mat-divider>
+          <div class="exp-item">
+            <span class="exp-label">Detected</span>
+            <span class="exp-val detected">
+              {{ result.resumeYearsExp > 0 ? result.resumeYearsExp + ' Years' : 'Not detected' }}
+            </span>
+          </div>
+        </div>
+      </mat-card>
+
+      <!-- Action Buttons -->
+      <div class="action-btns">
+        <button class="btn-reset" (click)="reset()">
+          <mat-icon>refresh</mat-icon>
+          Try Another Resume
+        </button>
+        <a [routerLink]="['/apply', jobId]" class="btn-apply" *ngIf="result.matchPercent >= 50">
+          Apply Now
+          <mat-icon>arrow_forward</mat-icon>
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
